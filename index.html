@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DX Living — Technical SEO Audit Dashboard</title>
+<style>
+  :root{
+    --cream:#f4f1ea; --cream2:#efe9dc; --card:#fffdf8; --ink:#2c2620;
+    --muted:#6f665a; --accent:#b8935a; --accent-dk:#96733f; --line:#e3dccd;
+    --green:#5a8f5a; --amber:#c99a3f; --red:#c05a4a; --blue:#5a7a9f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;padding:0 0 60px}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+  header.top{background:linear-gradient(135deg,#2c2620,#413a2e);color:#f6f1e7;padding:30px 0 26px;border-bottom:4px solid var(--accent)}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+  header.top h1{margin:0;font-size:23px;letter-spacing:.3px}
+  header.top .sub{color:#cfc3ad;font-size:13px;margin-top:6px}
+  .crawl-meta{text-align:right;font-size:13px;color:#e5dcc7}
+  .crawl-meta b{color:#fff}
+  .pill{display:inline-block;background:var(--accent);color:#2c2620;font-weight:700;
+    padding:3px 11px;border-radius:20px;font-size:12px;margin-top:6px}
+  .langtoggle{display:inline-flex;border:1px solid #6b6152;border-radius:20px;overflow:hidden;margin-bottom:10px}
+  .langtoggle button{background:transparent;color:#cfc3ad;border:none;padding:5px 15px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.5px}
+  .langtoggle button.active{background:var(--accent);color:#2c2620}
+  h2.sec{font-size:16px;margin:34px 0 14px;color:var(--accent-dk);
+    border-left:4px solid var(--accent);padding-left:10px}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:26px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 15px;
+    box-shadow:0 1px 3px rgba(70,55,30,.05)}
+  .kpi .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .kpi .val{font-size:30px;font-weight:700;margin-top:6px;line-height:1}
+  .kpi .note{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .kpi .delta{font-size:11px;font-weight:700;margin-top:4px}
+  .delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.flat{color:var(--muted)}
+  .score-ring{display:flex;align-items:center;gap:12px}
+  .score-ring .val{font-size:32px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px}
+  .tag.red{background:#f6e2dd;color:var(--red)}
+  .tag.amber{background:#f6ecd6;color:#a9812c}
+  .tag.green{background:#e0efe0;color:var(--green)}
+
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+    box-shadow:0 1px 3px rgba(70,55,30,.05)}
+  .card h3{margin:0 0 14px;font-size:14px;color:var(--ink)}
+
+  .bar-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+  .bar-row .name{width:160px;color:var(--muted);flex-shrink:0;font-size:12.5px}
+  .bar-track{flex:1;background:var(--cream2);border-radius:6px;height:20px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;
+    padding-right:7px;color:#fff;font-size:11px;font-weight:700;min-width:22px}
+  .bar-row .cnt{width:26px;text-align:right;font-weight:700;color:var(--ink)}
+
+  .donut-wrap{display:flex;align-items:center;gap:20px}
+  .legend{font-size:13px}
+  .legend div{margin:7px 0;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+  .ins{border-left:4px solid var(--line);padding:12px 16px;margin:12px 0;background:var(--cream2);border-radius:0 8px 8px 0}
+  .ins.p1{border-color:var(--red);background:#fbeeeb}
+  .ins.p2{border-color:var(--amber);background:#faf2e0}
+  .ins.p3{border-color:var(--blue);background:#eef3f8}
+  .ins .prio{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .ins.p1 .prio{color:var(--red)} .ins.p2 .prio{color:#a9812c} .ins.p3 .prio{color:var(--blue)}
+  .ins h4{margin:4px 0 6px;font-size:14.5px}
+  .ins p{margin:5px 0;font-size:13px;color:#4a423a}
+  .ins .fix{font-size:12.5px;color:var(--muted)}
+  .ins .fix b{color:var(--accent-dk)}
+  code{background:#efe6d4;padding:1px 5px;border-radius:4px;font-size:12px}
+
+  .rt-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12.5px}
+  .rt-row .name{width:160px;flex-shrink:0;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rt-track{flex:1;background:var(--cream2);border-radius:5px;height:16px;overflow:hidden}
+  .rt-fill{height:100%;border-radius:5px}
+  .rt-row .ms{width:66px;text-align:right;font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--card)}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--cream2);cursor:pointer;user-select:none;font-size:11.5px;
+    text-transform:uppercase;letter-spacing:.3px;color:var(--muted);position:sticky;top:0}
+  th:hover{color:var(--accent-dk)}
+  td.num,th.num{text-align:right}
+  tr:hover td{background:#fbf7ee}
+  .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+  .b200{background:#e0efe0;color:var(--green)}
+  .b0{background:#f6e2dd;color:var(--red)}
+  .yes{color:var(--green);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  .tbl-scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .foot{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .filter-btn{font-size:11.5px;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:4px 11px;border-radius:14px;cursor:pointer;margin-right:6px}
+  .filter-btn.on{background:var(--accent);color:#2c2620;font-weight:700;border-color:var(--accent)}
+  [data-lang-hidden]{display:none !important}
+  @media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>DX Living — Technical SEO Audit</h1>
+      <div class="sub">
+        <span class="t" data-vi="dxliving.com · Kiểm tra kỹ thuật hằng ngày (OpenSEO crawl, tối đa 50 trang)" data-en="dxliving.com · Daily technical check (OpenSEO crawl, up to 50 pages)"></span>
+      </div>
+      <span class="pill t" data-vi="Nguồn: run_site_audit · Crawl tự động hằng ngày" data-en="Source: run_site_audit · Automated daily crawl"></span>
+    </div>
+    <div>
+      <div class="langtoggle">
+        <button id="btnVI" onclick="setLang('vi')">VI</button>
+        <button id="btnEN" onclick="setLang('en')">EN</button>
+      </div>
+      <div class="crawl-meta">
+        <span class="t" data-vi="Ngày crawl: <b>23/07/2026</b> · <b>audit hằng ngày</b>" data-en="Crawl date: <b>23 Jul 2026</b> · <b>daily audit</b>"></span><br>
+        <span class="t" data-vi="Số trang crawl: <b>50</b> · Hoàn tất lúc <b>00:04 UTC</b>" data-en="Pages crawled: <b>50</b> · Completed <b>00:04 UTC</b>"></span><br>
+        Audit ID: 7d4b1e58…2755220f
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl t" data-vi="Health Score" data-en="Health Score"></div>
+      <div class="score-ring">
+        <div class="val" style="color:var(--red)">51<span style="font-size:15px;color:var(--muted)">/100</span></div>
+      </div>
+      <div class="note"><span class="tag red t" data-vi="Cần xử lý" data-en="Needs work"></span> (&lt;60)</div>
+      <div class="delta down t" data-vi="▼ giảm 3 điểm (54 → 51 · tốc độ toàn site chậm hơn hẳn)" data-en="▼ down 3 pts (54 → 51 · site-wide response notably slower)"></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl t" data-vi="Số trang crawl" data-en="Pages crawled"></div>
+      <div class="val">50</div>
+      <div class="note t" data-vi="16 trang gốc + 34 trang /articles" data-en="16 core pages + 34 /articles"></div>
+      <div class="delta flat t" data-vi="= không đổi so với 22/07" data-en="= unchanged vs 22 Jul"></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl t" data-vi="Tải được (200)" data-en="Loaded (200)"></div>
+      <div class="val" style="color:var(--amber)">16</div>
+      <div class="note t" data-vi="32,0% số trang crawl" data-en="32.0% of crawled pages"></div>
+      <div class="delta flat t" data-vi="= vẫn đúng 16 trang gốc" data-en="= still the 16 core pages"></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl t" data-vi="Phản hồi TB (200)" data-en="Avg response (200)"></div>
+      <div class="val" style="color:var(--red)">6,04<span style="font-size:15px">s</span></div>
+      <div class="note t" data-vi="Chậm hơn nhiều (ngưỡng tốt &lt;1s)" data-en="Much slower (good &lt;1s)"></div>
+      <div class="delta down t" data-vi="▼ tệ hơn rõ rệt (4,65s → 6,04s · +30%)" data-en="▼ notably worse (4.65s → 6.04s · +30%)"></div>
+    </div>
+    <div class="kpi">
+      <div class="lbl t" data-vi="Trang timeout (status 0)" data-en="Timeout pages (status 0)"></div>
+      <div class="val" style="color:var(--red)">34</div>
+      <div class="note t" data-vi="Hub /articles + 33 bài viết" data-en="/articles hub + 33 posts"></div>
+      <div class="delta flat t" data-vi="= không đổi (ngày thứ 5 liên tiếp)" data-en="= unchanged (5th day running)"></div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <h2 class="sec t" data-vi="Tổng quan vấn đề" data-en="Issue overview"></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="t" data-vi="Vấn đề theo loại" data-en="Issues by type"></h3>
+      <div class="bar-row"><span class="name t" data-vi="Trang timeout (status 0)" data-en="Timeout pages (status 0)"></span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--red)">34</div></div></div>
+      <div class="bar-row"><span class="name t" data-vi="Slow response (&gt;1,5s)" data-en="Slow response (&gt;1.5s)"></span><div class="bar-track"><div class="bar-fill" style="width:44%;background:var(--amber)">15</div></div></div>
+      <div class="bar-row"><span class="name t" data-vi="Heading order skip" data-en="Heading order skip"></span><div class="bar-track"><div class="bar-fill" style="width:41%;background:var(--blue)">14</div></div></div>
+      <div class="bar-row"><span class="name t" data-vi="Thin content" data-en="Thin content"></span><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--accent)">2</div></div></div>
+      <div class="bar-row"><span class="name t" data-vi="No outgoing links" data-en="No outgoing links"></span><div class="bar-track"><div class="bar-fill" style="width:6%;background:var(--accent)">2</div></div></div>
+      <div class="foot t" data-vi="Cơ cấu vấn đề <b>không đổi so với 22/07</b>: 15 slow-response, 14 heading-order-skip, 2 thin-content, 2 no-outgoing-links. <b>Không xuất hiện loại lỗi mới</b> (không có broken-link, missing-title, duplicate-title hay redirect). Toàn bộ 34 URL <code>/articles</code> vẫn timeout 15s. Lighthouse thất bại toàn bộ 20/20 mẫu — dấu hiệu server phản hồi không ổn định vẫn còn nguyên." data-en="Issue mix <b>unchanged vs 22 Jul</b>: 15 slow-response, 14 heading-order-skip, 2 thin-content, 2 no-outgoing-links. <b>No new issue types</b> (no broken-link, missing-title, duplicate-title or redirect). All 34 <code>/articles</code> URLs still time out at 15s. Lighthouse failed on all 20/20 samples — the unstable-server signal is still there."></div>
+    </div>
+    <div class="card">
+      <h3 class="t" data-vi="Tình trạng trang" data-en="Page status"></h3>
+      <div class="donut-wrap">
+        <svg width="150" height="150" viewBox="0 0 42 42">
+          <circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--cream2)" stroke-width="6"></circle>
+          <circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--green)" stroke-width="6"
+            stroke-dasharray="32 68" stroke-dashoffset="25"></circle>
+          <circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--red)" stroke-width="6"
+            stroke-dasharray="68 32" stroke-dashoffset="-7"></circle>
+          <text x="21" y="20" text-anchor="middle" font-size="7" font-weight="700" fill="#2c2620">50</text>
+          <text x="21" y="26.5" text-anchor="middle" font-size="3.2" fill="#6f665a" class="tsvg" data-vi="trang" data-en="pages">trang</text>
+        </svg>
+        <div class="legend">
+          <div><span class="dot" style="background:var(--green)"></span> <span class="t" data-vi="Tải được (200): <b>16</b> · 32,0%" data-en="Loaded (200): <b>16</b> · 32.0%"></span></div>
+          <div><span class="dot" style="background:var(--red)"></span> <span class="t" data-vi="Timeout/lỗi (0): <b>34</b> · 68,0%" data-en="Timeout/error (0): <b>34</b> · 68.0%"></span></div>
+          <div class="foot t" style="margin-top:10px" data-vi="Tỷ lệ giữ nguyên 32/68 năm lần crawl liên tiếp. 34 trang này đều nằm trong sitemap nhưng timeout 15s → Google gần như không index được mảng /articles." data-en="The 32/68 split has held for five crawls straight. All 34 pages are in the sitemap but time out at 15s → Google can barely index the /articles section."></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights -->
+  <h2 class="sec t" data-vi="Hướng đi &amp; Insight ưu tiên" data-en="Direction &amp; Priority insights"></h2>
+
+  <div class="ins p1">
+    <div class="prio t" data-vi="P1 · Nghiêm trọng · CHƯA cải thiện (ngày thứ 5)" data-en="P1 · Critical · NOT improved (5th day)"></div>
+    <h4 class="t" data-vi="Toàn bộ 34 URL /articles timeout &gt;15s → cả mảng nội dung non-brand vẫn không index được" data-en="All 34 /articles URLs time out &gt;15s → the entire non-brand content section still can't be indexed"></h4>
+    <p class="t" data-vi="Hub <code>/articles</code> cùng <b>33 bài viết</b> (3D rendering Melbourne, architectural visualisation, BIM, custom home builders, project management…) tiếp tục trả <b>status 0 sau 15s và <code>isIndexable=false</code></b>. Không một URL nào chuyển sang 200 kể từ lần audit trước. Đây vẫn là nguyên nhân trực tiếp khiến organic gần như chỉ có traffic brand: mọi trang nhắm từ khóa non-brand theo địa phương (Melbourne, Brisbane, Adelaide) đều vô hình với Google." data-en="The <code>/articles</code> hub plus <b>33 posts</b> (3D rendering Melbourne, architectural visualisation, BIM, custom home builders, project management…) still return <b>status 0 after 15s with <code>isIndexable=false</code></b>. Not a single URL flipped to 200 since the last audit. This is the direct reason organic is almost entirely brand traffic: every page targeting non-brand local keywords (Melbourne, Brisbane, Adelaide) is invisible to Google."></p>
+    <p class="fix t" data-vi="<b>Cách sửa:</b> Chuyển route <code>/articles</code> và <code>/articles/[slug]</code> sang static/SSG hoặc ISR thay vì render động gọi API/DB lúc request. Bật cache CDN edge cho HTML. Mục tiêu tải &lt;2s ổn định, sau đó crawl lại để xác nhận 34 trang trả 200 rồi Request Indexing hàng loạt trong GSC. <b>Đây là việc P1 tuyệt đối</b> — mọi hạng mục SEO khác đều vô nghĩa cho tới khi route này trả nội dung." data-en="<b>Fix:</b> Move the <code>/articles</code> and <code>/articles/[slug]</code> routes to static/SSG or ISR instead of dynamic render that hits the API/DB at request time. Enable edge CDN caching for the HTML. Target a stable &lt;2s load, then re-crawl to confirm the 34 pages return 200 and bulk-Request-Indexing in GSC. <b>This is the absolute P1</b> — every other SEO item is meaningless until this route serves content."></p>
+  </div>
+
+  <div class="ins p1">
+    <div class="prio t" data-vi="P1 · Nghiêm trọng · TỆ HƠN (toàn site chậm thêm ~30%)" data-en="P1 · Critical · WORSE (site-wide ~30% slower)"></div>
+    <h4 class="t" data-vi="Tốc độ phản hồi toàn site tụt mạnh: TB 6,04s (từ 4,65s); 15/16 trang gắn cờ slow" data-en="Site-wide response dropped sharply: avg 6.04s (from 4.65s); 15/16 pages flagged slow"></h4>
+    <p class="t" data-vi="Trung bình <b>tăng vọt từ 4,65s → 6,04s</b> (+30%) — đây là mức tệ nhất trong chuỗi audit gần đây, cách rất xa ngưỡng tốt &lt;1s. Chậm nhất lần này: <code>/privacy-policy</code> 9,27s · <code>/start-interactive</code> 9,26s · <code>/terms-of-service</code> 9,19s · <code>/prestige</code> 8,65s · <code>/faq</code> 8,40s · <code>/model</code> 7,95s · <code>/studio</code> 7,92s · <code>/interiors</code> 7,67s. Chỉ còn <b>1/16 trang đạt &lt;1s</b>." data-en="The average <b>jumped from 4.65s → 6.04s</b> (+30%) — the worst in the recent audit series and far from the good &lt;1s threshold. Slowest this run: <code>/privacy-policy</code> 9.27s · <code>/start-interactive</code> 9.26s · <code>/terms-of-service</code> 9.19s · <code>/prestige</code> 8.65s · <code>/faq</code> 8.40s · <code>/model</code> 7.95s · <code>/studio</code> 7.92s · <code>/interiors</code> 7.67s. Only <b>1/16 pages hit &lt;1s</b>."></p>
+    <p class="t" data-vi="<b>Biến động lớn giữa hai ngày:</b> điểm sáng duy nhất là trang chủ <code>/</code> 1,65s → <b>0,55s</b> ✓ (nhanh nhất site) — nhưng gần như mọi trang còn lại đều chậm đi: <code>/suppliers</code> 0,74s → <b>3,20s</b> ✗ (mất vị trí nhanh nhất), <code>/faq</code> 7,02s → 8,40s ✗, <code>/privacy-policy</code> 7,39s → 9,27s ✗, <code>/model</code> 6,38s → 7,95s ✗, <code>/about</code> 1,83s → 3,36s ✗. Dao động hàng giây trên cùng một URL tiếp tục khẳng định <b>không có cache ổn định</b>: mỗi request render lại từ đầu, và tải server hôm nay nặng hơn hẳn." data-en="<b>Big day-over-day swings:</b> the one bright spot is the homepage <code>/</code> 1.65s → <b>0.55s</b> ✓ (fastest on site) — but almost every other page slowed: <code>/suppliers</code> 0.74s → <b>3.20s</b> ✗ (lost the fastest spot), <code>/faq</code> 7.02s → 8.40s ✗, <code>/privacy-policy</code> 7.39s → 9.27s ✗, <code>/model</code> 6.38s → 7.95s ✗, <code>/about</code> 1.83s → 3.36s ✗. Second-level swings on the same URL keep confirming <b>there is no stable cache</b>: every request renders from scratch, and server load today was clearly heavier."></p>
+    <p class="fix t" data-vi="<b>Cách sửa:</b> Serve HTML tĩnh/cached, bật CDN edge cache với TTL rõ ràng, đo và cắt thời gian server/DB theo từng route. Ưu tiên trang có ý định mua cao: <code>/studio</code>, <code>/prestige</code>, <code>/model</code>, <code>/interiors</code>. Trang chủ đã chứng minh có thể đạt &lt;0,6s — cần nhân rộng cấu hình đó ra toàn site." data-en="<b>Fix:</b> Serve static/cached HTML, enable edge CDN cache with a clear TTL, measure and cut server/DB time per route. Prioritise high-intent pages: <code>/studio</code>, <code>/prestige</code>, <code>/model</code>, <code>/interiors</code>. The homepage has proven &lt;0.6s is achievable — replicate that config across the whole site."></p>
+  </div>
+
+  <div class="ins p2">
+    <div class="prio t" data-vi="P2 · Cảnh báo · không đổi" data-en="P2 · Warning · unchanged"></div>
+    <h4 class="t" data-vi="Thin content + không có outgoing link: /start-interactive &amp; /login" data-en="Thin content + no outgoing links: /start-interactive &amp; /login"></h4>
+    <p class="t" data-vi="<code>/start-interactive</code> chỉ 45 từ và <code>/login</code> 17 từ, cả hai không có link điều hướng ra ngoài (internal links = 0). Nội dung nhiều khả năng do JS render nên bot không thấy. Giữ nguyên qua các lần audit." data-en="<code>/start-interactive</code> has only 45 words and <code>/login</code> 17, and neither has outbound navigation links (internal links = 0). The content is likely JS-rendered so bots don't see it. Unchanged across audits."></p>
+    <p class="fix t" data-vi="<b>Cách sửa:</b> Đặt <b>noindex</b> cho 2 trang tiện ích này, hoặc bổ sung nội dung server-render + thêm link về trang chủ/dịch vụ liên quan. Riêng <code>/start-interactive</code> đang nằm trong sitemap dù chỉ 45 từ — nên gỡ khỏi sitemap nếu chọn hướng noindex." data-en="<b>Fix:</b> <b>noindex</b> these two utility pages, or add server-rendered content + links back to the homepage/related services. <code>/start-interactive</code> is in the sitemap despite only 45 words — remove it from the sitemap if you go the noindex route."></p>
+  </div>
+
+  <div class="ins p3">
+    <div class="prio t" data-vi="P3 · Thông tin · không đổi" data-en="P3 · Info · unchanged"></div>
+    <h4 class="t" data-vi="Heading order skip trên 14 trang" data-en="Heading order skip on 14 pages"></h4>
+    <p class="t" data-vi="14 trang nhảy cấp heading (vd H1 → H3), gồm trang chủ, <code>/about</code>, <code>/modules</code>, <code>/projects</code>, <code>/suppliers</code>, <code>/apply</code>, <code>/contact</code>, <code>/studio</code>, <code>/interiors</code>, <code>/model</code>, <code>/prestige</code>, <code>/faq</code>, <code>/terms-of-service</code>, <code>/start-interactive</code>. Làm giảm khả năng đọc cấu trúc của bot và trợ năng." data-en="14 pages skip heading levels (e.g. H1 → H3): homepage, <code>/about</code>, <code>/modules</code>, <code>/projects</code>, <code>/suppliers</code>, <code>/apply</code>, <code>/contact</code>, <code>/studio</code>, <code>/interiors</code>, <code>/model</code>, <code>/prestige</code>, <code>/faq</code>, <code>/terms-of-service</code>, <code>/start-interactive</code>. This hurts structure parsing for bots and accessibility."></p>
+    <p class="fix t" data-vi="<b>Cách sửa:</b> Chỉnh lại cấp tiêu đề tuần tự H1 → H2 → H3 không bỏ bậc. Việc nhẹ, có thể gộp vào lần deploy kế tiếp." data-en="<b>Fix:</b> Reorder headings sequentially H1 → H2 → H3 without skipping. Light work, can be bundled into the next deploy."></p>
+  </div>
+
+  <div class="ins p3">
+    <div class="prio t" data-vi="P3 · Theo dõi · Lighthouse fail 20/20" data-en="P3 · Watch · Lighthouse fail 20/20"></div>
+    <h4 class="t" data-vi="Lighthouse không chạy được trên bất kỳ mẫu nào" data-en="Lighthouse could not run on any sample"></h4>
+    <p class="t" data-vi="Lần chạy này Lighthouse thất bại toàn bộ <b>20/20</b> trang mẫu. Không phải lỗi cấu hình audit đơn thuần — nó khớp với bức tranh chung: server phản hồi chậm và không ổn định (TB 6,04s) nên trình đo hiệu năng bị timeout." data-en="This run Lighthouse failed on all <b>20/20</b> sample pages. Not just an audit-config glitch — it fits the broader picture: the server is slow and unstable (avg 6.04s) so the performance profiler times out."></p>
+    <p class="fix t" data-vi="<b>Việc cần làm:</b> Sau khi bật cache/SSG, chạy lại audit có Lighthouse để lấy Core Web Vitals thực (LCP, CLS, INP) làm baseline theo dõi." data-en="<b>To do:</b> After enabling cache/SSG, re-run the audit with Lighthouse to capture real Core Web Vitals (LCP, CLS, INP) as a tracking baseline."></p>
+  </div>
+
+  <div class="ins p2">
+    <div class="prio t" data-vi="✓ Đã xử lý trước đó — vẫn giữ nguyên" data-en="✓ Fixed earlier — still holding"></div>
+    <h4 class="t" data-vi="Sitemap đã đầy đủ: 49/50 URL được khai báo, gồm cả /faq" data-en="Sitemap is complete: 49/50 URLs declared, including /faq"></h4>
+    <p class="t" data-vi="Sitemap tiếp tục khai báo đúng 34 URL <code>/articles</code> và <code>/faq</code>. Chỉ <code>/login</code> nằm ngoài sitemap — hợp lý cho trang tiện ích. <b>Sitemap không còn là điểm nghẽn</b>; nút thắt nằm hoàn toàn ở tầng render/server." data-en="The sitemap still correctly declares all 34 <code>/articles</code> URLs and <code>/faq</code>. Only <code>/login</code> is outside the sitemap — reasonable for a utility page. <b>The sitemap is no longer the bottleneck</b>; the choke point is entirely at the render/server layer."></p>
+    <p class="fix t" data-vi="<b>Việc còn lại:</b> Đảm bảo đã submit lại sitemap trong GSC, và chờ /articles trả 200 trước khi Request Indexing." data-en="<b>Remaining:</b> Make sure the sitemap is resubmitted in GSC, and wait for /articles to return 200 before Request Indexing."></p>
+  </div>
+
+  <!-- Response time chart -->
+  <h2 class="sec t" data-vi="Thời gian phản hồi — 16 trang tải được (ms)" data-en="Response time — 16 loaded pages (ms)"></h2>
+  <div class="card" id="rtChart"></div>
+
+  <!-- Detail table -->
+  <h2 class="sec"><span class="t" data-vi="Chi tiết từng trang " data-en="Per-page detail "></span><span style="font-size:12px;color:var(--muted);font-weight:400" class="t" data-vi="(bấm tiêu đề cột để sắp xếp)" data-en="(click a column header to sort)"></span></h2>
+  <div style="margin:0 0 12px">
+    <button class="filter-btn on" data-f="all"><span class="t" data-vi="Tất cả (50)" data-en="All (50)"></span></button>
+    <button class="filter-btn" data-f="ok"><span class="t" data-vi="Tải được (16)" data-en="Loaded (16)"></span></button>
+    <button class="filter-btn" data-f="err"><span class="t" data-vi="Timeout (34)" data-en="Timeout (34)"></span></button>
+  </div>
+  <div class="tbl-scroll">
+    <table id="pt">
+      <thead><tr>
+        <th data-k="url" data-t="s">URL</th>
+        <th data-k="status" data-t="n" class="num t" data-vi="Status" data-en="Status"></th>
+        <th data-k="rt" data-t="n" class="num t" data-vi="Response (ms)" data-en="Response (ms)"></th>
+        <th data-k="words" data-t="n" class="num t" data-vi="Số từ" data-en="Words"></th>
+        <th data-k="idx" data-t="n" class="t" data-vi="Index" data-en="Index"></th>
+        <th data-k="links" data-t="n" class="num t" data-vi="Internal links" data-en="Internal links"></th>
+        <th data-k="sm" data-t="n" class="t" data-vi="Sitemap" data-en="Sitemap"></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="foot t" data-vi="Dữ liệu từ get_audit_pages · 50 trang · crawl 00:04 UTC 23/07/2026 (Lighthouse fail 20/20). 34 trang <code>/articles*</code> đều timeout 15s (status 0), không index được. Cột Sitemap: chỉ <code>/login</code> nằm ngoài sitemap." data-en="Data from get_audit_pages · 50 pages · crawl 00:04 UTC 23 Jul 2026 (Lighthouse fail 20/20). All 34 <code>/articles*</code> pages time out at 15s (status 0) and can't be indexed. Sitemap column: only <code>/login</code> is outside the sitemap."></div>
+
+</div>
+
+<script>
+const PAGES = [
+  {url:"/",status:200,rt:553,words:732,idx:1,links:16,sm:1},
+  {url:"/about",status:200,rt:3356,words:391,idx:1,links:16,sm:1},
+  {url:"/apply",status:200,rt:2805,words:440,idx:1,links:16,sm:1},
+  {url:"/contact",status:200,rt:6102,words:186,idx:1,links:16,sm:1},
+  {url:"/faq",status:200,rt:8400,words:1314,idx:1,links:16,sm:1},
+  {url:"/interiors",status:200,rt:7665,words:299,idx:1,links:16,sm:1},
+  {url:"/login",status:200,rt:3923,words:17,idx:1,links:0,sm:0},
+  {url:"/model",status:200,rt:7948,words:300,idx:1,links:16,sm:1},
+  {url:"/modules",status:200,rt:5160,words:191,idx:1,links:16,sm:1},
+  {url:"/prestige",status:200,rt:8651,words:328,idx:1,links:16,sm:1},
+  {url:"/privacy-policy",status:200,rt:9269,words:863,idx:1,links:16,sm:1},
+  {url:"/projects",status:200,rt:3287,words:172,idx:1,links:16,sm:1},
+  {url:"/start-interactive",status:200,rt:9264,words:45,idx:1,links:0,sm:1},
+  {url:"/studio",status:200,rt:7921,words:522,idx:1,links:16,sm:1},
+  {url:"/suppliers",status:200,rt:3202,words:381,idx:1,links:16,sm:1},
+  {url:"/terms-of-service",status:200,rt:9190,words:860,idx:1,links:16,sm:1},
+  {url:"/articles",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/3d-floor-plan-melbourne-home-design-clarity",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/3d-rendering-company-melbourne",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/3d-rendering-melbourne-pre-construction-planning",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/architectural-rendering-melbourne-pre-construction-planning",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/architectural-visualisation-melbourne-project-decisions",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/best-practices-for-project-and-quality-management-in-2026",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/bim-3d-4d-5d-explained",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/bim-3d-from-design-to-site-in-2026",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/bim-australia-9-implementation-mistakes",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/brisbane-custom-home-builders-checklist-for-clients",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/choosing-the-best-home-builder",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/construction-program-management-software",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/custom-built-homes-melbourne-checklist",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/custom-home-builders-melbourne-3d-visualisation",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/custom-home-builders-melbourne-pre-build-clarity",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/custom-home-builders-vs-project-builders",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/duplex-house-design-in-australia",status:0,rt:15003,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/house-renovation-3d-design-melbourne",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/how-3d-coordination-reduces-design-conflicts-before-construction",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/how-a-construction-program-reduces-delays-and-design-conflicts",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/how-quality-management-in-projects-improves-project-delivery",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/how-to-choose-custom-home-builders-in-south-australia",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/how-to-identify-quality-home-builders",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/luxury-home-builders-melbourne-vr-bim",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/photorealistic-rendering-melbourne-developers",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/pre-construction-visualisation-construction-readiness",status:0,rt:15001,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/program-for-construction-estimates-explained",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/project-controls-for-luxury-residential-construction",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/project-cost-management-using-bim-and-digital-twins",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/project-management-and-cost-control",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/project-management-construction-for-luxury-residential-projects",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/the-best-home-builders-adelaide",status:0,rt:15000,words:0,idx:0,links:0,sm:1},
+  {url:"/articles/what-is-bim-3d-modeling",status:0,rt:15000,words:0,idx:0,links:0,sm:1}
+];
+
+let LANG = 'vi';
+
+// Apply translations to all .t (innerHTML) and .tsvg (textContent) elements
+function applyLang(){
+  document.querySelectorAll('.t').forEach(e=>{
+    const v = e.dataset[LANG];
+    if(v!==undefined) e.innerHTML = v;
+  });
+  document.querySelectorAll('.tsvg').forEach(e=>{
+    const v = e.dataset[LANG];
+    if(v!==undefined) e.textContent = v;
+  });
+}
+
+function setLang(l){
+  LANG = l;
+  document.documentElement.lang = l;
+  document.getElementById('btnVI').classList.toggle('active', l==='vi');
+  document.getElementById('btnEN').classList.toggle('active', l==='en');
+  applyLang();
+  render();
+}
+
+// Response time chart (loaded pages, desc)
+function renderRt(){
+  const loaded = PAGES.filter(p=>p.status===200).sort((a,b)=>b.rt-a.rt);
+  const max = 9269;
+  const col = ms => ms<1000?'var(--green)':ms<3000?'var(--accent)':ms<6000?'var(--amber)':'var(--red)';
+  const loc = LANG==='vi'?'vi-VN':'en-US';
+  let h='';
+  loaded.forEach(p=>{
+    const w=Math.max(2,(p.rt/max*100)).toFixed(1);
+    h+=`<div class="rt-row"><span class="name" title="${p.url}">${p.url}</span>
+      <div class="rt-track"><div class="rt-fill" style="width:${w}%;background:${col(p.rt)}"></div></div>
+      <span class="ms" style="color:${col(p.rt)}">${p.rt.toLocaleString(loc)}</span></div>`;
+  });
+  document.getElementById('rtChart').innerHTML=h;
+}
+
+// Sortable + filterable table
+const tbody=document.querySelector('#pt tbody');
+let sortK='status', sortDir=1, filt='all';
+function render(){
+  renderRt();
+  const loc = LANG==='vi'?'vi-VN':'en-US';
+  const timeoutLbl = LANG==='vi'?'0 · timeout':'0 · timeout';
+  let rows=[...PAGES];
+  if(filt==='ok')rows=rows.filter(p=>p.status===200);
+  if(filt==='err')rows=rows.filter(p=>p.status===0);
+  rows.sort((a,b)=>{
+    let x=a[sortK],y=b[sortK];
+    if(typeof x==='string'){return sortDir*x.localeCompare(y);}
+    return sortDir*(x-y);
+  });
+  tbody.innerHTML=rows.map(p=>{
+    const st=p.status===200?'<span class="badge b200">200</span>':`<span class="badge b0">${timeoutLbl}</span>`;
+    const idx=p.idx?'<span class="yes">✓</span>':'<span class="no">✗</span>';
+    const sm=p.sm?'<span class="yes">✓</span>':'<span class="no">✗</span>';
+    const rtc=p.rt<1000?'var(--green)':p.rt<3000?'var(--accent-dk)':p.rt<6000?'var(--amber)':'var(--red)';
+    return `<tr>
+      <td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.url}">${p.url}</td>
+      <td class="num">${st}</td>
+      <td class="num" style="color:${rtc};font-weight:700">${p.rt.toLocaleString(loc)}</td>
+      <td class="num">${p.words}</td>
+      <td>${idx}</td>
+      <td class="num">${p.links}</td>
+      <td>${sm}</td></tr>`;
+  }).join('');
+}
+document.querySelectorAll('#pt th').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const k=th.dataset.k;
+    if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=1;}
+    render();
+  });
+});
+document.querySelectorAll('.filter-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');filt=b.dataset.f;render();
+  });
+});
+setLang('vi');
+</script>
+</body>
+</html>
